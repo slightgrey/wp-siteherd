@@ -89,7 +89,7 @@ class Siteherd_Rest {
 	/**
 	 * Save the settings in the body, then send a report so the dashboard shows them.
 	 *
-	 * @param WP_REST_Request $request Incoming request: {xmlrpc_off?: bool, lockout?: {enabled?, max_retries?, lockout_minutes?}, unlock_all?: bool}.
+	 * @param WP_REST_Request $request Incoming request: {xmlrpc_off?: bool, lockout?: {enabled?, max_retries?, lockout_minutes?, proxy?}, unlock_all?: bool}.
 	 * @return WP_REST_Response
 	 */
 	public function save_settings( WP_REST_Request $request ) {
@@ -97,9 +97,10 @@ class Siteherd_Rest {
 		if ( is_array( $body ) && isset( $body['xmlrpc_off'] ) && is_bool( $body['xmlrpc_off'] ) ) {
 			Siteherd_Hardening::set_xmlrpc_off( $body['xmlrpc_off'] );
 		}
-		// Login lockout (0.10.0+). The proxy setting is only changed on the site's own settings page.
+		// Login lockout (0.10.0+; proxy since 0.12.0, when it left the plugin's settings page).
+		// save() validates each value.
 		if ( is_array( $body ) && isset( $body['lockout'] ) && is_array( $body['lockout'] ) ) {
-			Siteherd_Lockout::save( array_intersect_key( $body['lockout'], array_flip( array( 'enabled', 'max_retries', 'lockout_minutes' ) ) ) );
+			Siteherd_Lockout::save( array_intersect_key( $body['lockout'], array_flip( array( 'enabled', 'max_retries', 'lockout_minutes', 'proxy' ) ) ) );
 		}
 		if ( is_array( $body ) && ! empty( $body['unlock_all'] ) ) {
 			Siteherd_Lockout::unlock_all();

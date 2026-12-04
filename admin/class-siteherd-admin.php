@@ -62,6 +62,30 @@ class Siteherd_Admin {
 		return $plugins;
 	}
 
+	/**
+	 * Until the site is connected, remind administrators on the Dashboard and
+	 * Plugins screens (where WordPress lands after activating) to paste the
+	 * connection key. Goes away by itself once a key is saved.
+	 */
+	public function connect_notice() {
+		if ( Siteherd_Connection::get() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins' ), true ) ) {
+			return;
+		}
+		?>
+		<div class="notice notice-warning">
+			<p>
+				<strong><?php echo esc_html( Siteherd_Branding::label() ); ?>:</strong>
+				<?php esc_html_e( 'this site isn’t connected yet. Paste the connection key from your dashboard to start sending reports.', 'wp-siteherd' ); ?>
+			</p>
+			<p><a class="button button-primary" href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( 'Enter connection key', 'wp-siteherd' ); ?></a></p>
+		</div>
+		<?php
+	}
+
 	public function add_settings_link( $links ) {
 		array_unshift(
 			$links,
@@ -152,31 +176,6 @@ class Siteherd_Admin {
 			$this->reporter->send();
 		}
 		$this->finish( 'success', __( 'One-click login settings saved.', 'wp-siteherd' ) );
-	}
-
-	public function handle_save_hardening() {
-		$this->authorize( 'siteherd_save_hardening' );
-
-		Siteherd_Hardening::set_xmlrpc_off( isset( $_POST['siteherd_xmlrpc_off'] ) );
-		Siteherd_Lockout::save(
-			array(
-				'enabled'         => isset( $_POST['siteherd_lockout_enabled'] ),
-				'max_retries'     => isset( $_POST['siteherd_lockout_retries'] ) ? absint( $_POST['siteherd_lockout_retries'] ) : 5,
-				'lockout_minutes' => isset( $_POST['siteherd_lockout_minutes'] ) ? absint( $_POST['siteherd_lockout_minutes'] ) : 15,
-				'proxy'           => isset( $_POST['siteherd_lockout_proxy'] ) ? sanitize_key( wp_unslash( $_POST['siteherd_lockout_proxy'] ) ) : 'auto',
-			)
-		);
-		if ( Siteherd_Connection::get() ) {
-			$this->reporter->send();
-		}
-		$this->finish( 'success', __( 'Login protection settings saved.', 'wp-siteherd' ) );
-	}
-
-	public function handle_unlock_all() {
-		$this->authorize( 'siteherd_unlock_all' );
-
-		Siteherd_Lockout::unlock_all();
-		$this->finish( 'success', __( 'All lockouts cleared.', 'wp-siteherd' ) );
 	}
 
 	public function handle_disconnect() {

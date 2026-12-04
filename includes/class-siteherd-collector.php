@@ -20,7 +20,9 @@ class Siteherd_Collector {
 	//    and accepts POST /settings (plugin 0.9.0).
 	// 9: adds `lockout` (login lockout settings and 24 h counts) and accepts lockout settings
 	//    and `unlock_all` in POST /settings (plugin 0.10.0).
-	const SCHEMA = 9;
+	// 10: adds `lockout.proxy` and accepts it in POST /settings; login protection is only
+	//     set from the dashboard (plugin 0.12.0).
+	const SCHEMA = 10;
 
 	/**
 	 * @return array<string, mixed>

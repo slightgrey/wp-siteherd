@@ -157,7 +157,7 @@ class Siteherd_Lockout {
 	}
 
 	/**
-	 * @return array{enabled: bool, active: bool, conflict: string|null, max_retries: int, lockout_minutes: int, lockouts_24h: int, blocked_24h: int}
+	 * @return array{enabled: bool, active: bool, conflict: string|null, max_retries: int, lockout_minutes: int, proxy: string, lockouts_24h: int, blocked_24h: int}
 	 */
 	public static function summary() {
 		$s      = self::settings();
@@ -176,6 +176,7 @@ class Siteherd_Lockout {
 			'conflict'        => self::conflict(),
 			'max_retries'     => $s['max_retries'],
 			'lockout_minutes' => $s['lockout_minutes'],
+			'proxy'           => $s['proxy'],
 			'lockouts_24h'    => $totals['lockouts'],
 			'blocked_24h'     => $totals['blocked'],
 		);

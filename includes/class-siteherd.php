@@ -88,8 +88,7 @@ class Siteherd {
 			$this->loader->add_action( 'admin_post_siteherd_run_checks', $admin, 'handle_run_checks' );
 			$this->loader->add_action( 'admin_post_siteherd_disconnect', $admin, 'handle_disconnect' );
 			$this->loader->add_action( 'admin_post_siteherd_save_sso', $admin, 'handle_save_sso' );
-			$this->loader->add_action( 'admin_post_siteherd_save_hardening', $admin, 'handle_save_hardening' );
-			$this->loader->add_action( 'admin_post_siteherd_unlock_all', $admin, 'handle_unlock_all' );
+			$this->loader->add_action( 'admin_notices', $admin, 'connect_notice' );
 			$this->loader->add_filter( 'plugin_action_links_' . plugin_basename( SITEHERD_FILE ), $admin, 'add_settings_link' );
 			$this->loader->add_filter( 'all_plugins', $admin, 'brand_plugin_list' );
 		}
